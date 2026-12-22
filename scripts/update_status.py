@@ -15,10 +15,8 @@ from html.parser import HTMLParser
 HERE = os.path.dirname(os.path.abspath(__file__))
 URL = os.environ.get('STATUS_URL', 'https://www.lescontamines.net/ouverture.html')
 MIN_RATIO = 0.9           # part minimale du catalogue retrouvée sur la page
-STATUS = {'OUVERT': 'open', 'FERME': 'closed', 'PREVISION': 'forecast'}
-STATUS_RE = re.compile(r'(OUVERT|FERME|PREVISION)\s*/\s*(?:OPEN|CLOSED|FORECAST)')
-PISTE_RE = re.compile(r'^[VBRN]\s+(VERTE|BLEUE|ROUGE|NOIRE)\s+')
-LEVEL = {'VERTE': 'v', 'BLEUE': 'b', 'ROUGE': 'r', 'NOIRE': 'n'}
+STATUS = {'OUVERT': 'open', 'FERME': 'closed', 'PREVISION': 'forecast', 'HORS SAISON': 'closed'}
+LEVELS = ('VERTE ', 'BLEUE ', 'ROUGE ', 'NOIRE ')
 
 
 def norm(s):
@@ -27,50 +25,44 @@ def norm(s):
     return re.sub(r'\s+', ' ', s).strip()
 
 
-class Text(HTMLParser):
+class Items(HTMLParser):
+    """Lit les lignes <li class='ouverture'> : le statut est le « title » de l'icône
+    d'identifiant list…, le nom est le texte qui suit, jusqu'à la balise <sup>."""
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.parts, self.skip = [], 0
+        self.items, self.cur = [], None
     def handle_starttag(self, tag, attrs):
-        if tag in ('script', 'style', 'noscript'): self.skip += 1
-        self.parts.append(' ')
+        a = dict(attrs)
+        if tag == 'li' and 'ouverture' in (a.get('class') or '').split():
+            self.cur = dict(status='', kind=None, name='', done=False)
+            self.items.append(self.cur)
+        elif self.cur is None:
+            return
+        elif tag == 'img' and (a.get('id') or '').startswith('list'):
+            self.cur['status'] = a.get('title') or ''
+            self.cur['kind'] = 'piste' if 'iconPiste' in (a.get('class') or '') else 'lift'
+        elif tag == 'sup':
+            self.cur['done'] = True
     def handle_endtag(self, tag):
-        if tag in ('script', 'style', 'noscript'): self.skip = max(0, self.skip-1)
-        self.parts.append(' ')
+        if tag == 'li': self.cur = None
     def handle_data(self, data):
-        if not self.skip: self.parts.append(data)
-
-
-def page_text(html):
-    p = Text(); p.feed(html)
-    return norm(' '.join(p.parts))
-
-
-def starts_with_name(rest, name):
-    return rest.startswith(name) and (len(rest) == len(name) or not rest[len(name)].isalnum())
+        if self.cur is not None and not self.cur['done']: self.cur['name'] += data
 
 
 def parse(html, catalog):
-    text = page_text(html)
-    pistes = {(c['level'], norm(n)): c['id'] for c in catalog if c['kind'] == 'piste' for n in [c['site']] + c.get('alt', [])}
-    lifts = {norm(c['site']): c['id'] for c in catalog if c['kind'] == 'lift'}
-    lift_names = sorted(lifts, key=len, reverse=True)
-    parts = STATUS_RE.split(text)       # [avant, statut, bloc, statut, bloc, ...]
+    ids = {(c['kind'], norm(n)): c['id'] for c in catalog for n in [c['site']] + c.get('alt', [])}
+    p = Items(); p.feed(html)
     result, unmatched = {'pistes': {}, 'lifts': {}}, []
-    for i in range(1, len(parts)-1, 2):
-        status, chunk = STATUS[parts[i]], parts[i+1].strip()
-        m = PISTE_RE.match(chunk)
-        if m:
-            level, rest = LEVEL[m.group(1)], chunk[m.end():]
-            cands = [n for (lv, n) in pistes if lv == level and starts_with_name(rest, n)]
-            if cands:
-                result['pistes'][pistes[(level, max(cands, key=len))]] = status; continue
+    for it in p.items:
+        status = STATUS.get(norm(it['status'].split('/')[0]))
+        name = norm(it['name'])
+        if it['kind'] == 'piste' and name.startswith(LEVELS):
+            name = name.split(' ', 1)[1]
+        key = ids.get((it['kind'], name))
+        if status and key:
+            result[it['kind'] + 's'][key] = status
         else:
-            tails = [chunk] + ([chunk.split(' ', 1)[1]] if ' ' in chunk else [])
-            hit = next((n for n in lift_names for t in tails if starts_with_name(t, n)), None)
-            if hit:
-                result['lifts'][lifts[hit]] = status; continue
-        unmatched.append(chunk[:60])
+            unmatched.append(f"{it['status']} | {name}"[:60])
     return result, unmatched
 
 
