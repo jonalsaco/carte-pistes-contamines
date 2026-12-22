@@ -1,0 +1,54 @@
+name: Mise à jour des statuts et publication
+
+on:
+  schedule:
+    - cron: '*/15 5-18 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Relever les statuts
+        id: scrape
+        continue-on-error: true
+        run: python scripts/update_status.py --out data/status.json
+
+      - name: Préparer le site
+        if: ${{ steps.scrape.outcome == 'success' || github.event_name != 'schedule' }}
+        run: |
+          mkdir site
+          cp -r index.html plan.jpg css js data site/
+
+      - uses: actions/configure-pages@v5
+        if: ${{ steps.scrape.outcome == 'success' || github.event_name != 'schedule' }}
+
+      - uses: actions/upload-pages-artifact@v3
+        if: ${{ steps.scrape.outcome == 'success' || github.event_name != 'schedule' }}
+        with:
+          path: site
+
+      - name: Publier
+        id: deployment
+        if: ${{ steps.scrape.outcome == 'success' || github.event_name != 'schedule' }}
+        uses: actions/deploy-pages@v4
