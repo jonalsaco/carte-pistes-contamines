@@ -1,0 +1,430 @@
+[
+ {
+  "id": "dahu",
+  "kind": "piste",
+  "level": "v",
+  "site": "DAHU"
+ },
+ {
+  "id": "morgiers",
+  "kind": "piste",
+  "level": "v",
+  "site": "LES MORGIERS"
+ },
+ {
+  "id": "verdasses",
+  "kind": "piste",
+  "level": "v",
+  "site": "VERDASSES"
+ },
+ {
+  "id": "foyeres",
+  "kind": "piste",
+  "level": "v",
+  "site": "LES FOYERES"
+ },
+ {
+  "id": "ecureuils",
+  "kind": "piste",
+  "level": "v",
+  "site": "ECUREUILS"
+ },
+ {
+  "id": "montjoie",
+  "kind": "piste",
+  "level": "b",
+  "site": "LA MONTJOIE"
+ },
+ {
+  "id": "variante",
+  "kind": "piste",
+  "level": "b",
+  "site": "LA VARIANTE"
+ },
+ {
+  "id": "village",
+  "kind": "piste",
+  "level": "b",
+  "site": "VILLAGE"
+ },
+ {
+  "id": "jonction",
+  "kind": "piste",
+  "level": "b",
+  "site": "JONCTION"
+ },
+ {
+  "id": "joux",
+  "kind": "piste",
+  "level": "n",
+  "site": "LA JOUX"
+ },
+ {
+  "id": "chon-lay",
+  "kind": "piste",
+  "level": "r",
+  "site": "CHON LAY"
+ },
+ {
+  "id": "chon-gorge",
+  "kind": "piste",
+  "level": "r",
+  "site": "CHON GORGE"
+ },
+ {
+  "id": "signal",
+  "kind": "piste",
+  "level": "v",
+  "site": "SIGNAL"
+ },
+ {
+  "id": "col-signal",
+  "kind": "piste",
+  "level": "v",
+  "site": "COL SIGNAL"
+ },
+ {
+  "id": "boulevard",
+  "kind": "piste",
+  "level": "b",
+  "site": "BOULEVARD"
+ },
+ {
+  "id": "combe",
+  "kind": "piste",
+  "level": "b",
+  "site": "LA COMBE"
+ },
+ {
+  "id": "chamois",
+  "kind": "piste",
+  "level": "r",
+  "site": "LES CHAMOIS"
+ },
+ {
+  "id": "fredze",
+  "kind": "piste",
+  "level": "r",
+  "site": "FREDZE"
+ },
+ {
+  "id": "gentianes",
+  "kind": "piste",
+  "level": "r",
+  "site": "GENTIANES"
+ },
+ {
+  "id": "bretelle",
+  "kind": "piste",
+  "level": "r",
+  "site": "LA BRETELLE"
+ },
+ {
+  "id": "col-rouge",
+  "kind": "piste",
+  "level": "r",
+  "site": "COL"
+ },
+ {
+  "id": "buche",
+  "kind": "piste",
+  "level": "r",
+  "site": "LA BUCHE"
+ },
+ {
+  "id": "olympique",
+  "kind": "piste",
+  "level": "n",
+  "site": "OLYMPIQUE"
+ },
+ {
+  "id": "tobogan",
+  "kind": "piste",
+  "level": "n",
+  "site": "TOBOGAN"
+ },
+ {
+  "id": "coins-haut",
+  "kind": "piste",
+  "level": "b",
+  "site": "LES COINS HAUT"
+ },
+ {
+  "id": "coins-bas",
+  "kind": "piste",
+  "level": "b",
+  "site": "LES COINS BAS"
+ },
+ {
+  "id": "monument",
+  "kind": "piste",
+  "level": "b",
+  "site": "MONUMENT"
+ },
+ {
+  "id": "ludopark",
+  "kind": "piste",
+  "level": "b",
+  "site": "LUDOPARK",
+  "alt": [
+   "LIGNE BLEUE"
+  ]
+ },
+ {
+  "id": "tierces",
+  "kind": "piste",
+  "level": "r",
+  "site": "LES TIERCES"
+ },
+ {
+  "id": "nant-rouge",
+  "kind": "piste",
+  "level": "r",
+  "site": "NANT ROUGE"
+ },
+ {
+  "id": "besoens",
+  "kind": "piste",
+  "level": "r",
+  "site": "LES BESOENS"
+ },
+ {
+  "id": "bartavelle",
+  "kind": "piste",
+  "level": "r",
+  "site": "BARTAVELLE"
+ },
+ {
+  "id": "aiguille",
+  "kind": "piste",
+  "level": "r",
+  "site": "AIGUILLE"
+ },
+ {
+  "id": "rhodos",
+  "kind": "piste",
+  "level": "r",
+  "site": "LES RHODOS"
+ },
+ {
+  "id": "croche",
+  "kind": "piste",
+  "level": "n",
+  "site": "LA CROCHE"
+ },
+ {
+  "id": "grevettaz",
+  "kind": "piste",
+  "level": "n",
+  "site": "LA GREVETTAZ"
+ },
+ {
+  "id": "liaison",
+  "kind": "piste",
+  "level": "n",
+  "site": "LIAISON"
+ },
+ {
+  "id": "rebans-haut",
+  "kind": "piste",
+  "level": "n",
+  "site": "REBANS HAUT"
+ },
+ {
+  "id": "rebans-bas",
+  "kind": "piste",
+  "level": "n",
+  "site": "REBANS BAS"
+ },
+ {
+  "id": "route-col-ruelle",
+  "kind": "piste",
+  "level": "v",
+  "site": "ROUTE COL RUELLE"
+ },
+ {
+  "id": "la-ruelle",
+  "kind": "piste",
+  "level": "v",
+  "site": "LA RUELLE"
+ },
+ {
+  "id": "croix",
+  "kind": "piste",
+  "level": "b",
+  "site": "LA CROIX"
+ },
+ {
+  "id": "col-bleu",
+  "kind": "piste",
+  "level": "b",
+  "site": "LE COL"
+ },
+ {
+  "id": "choucas",
+  "kind": "piste",
+  "level": "b",
+  "site": "LES CHOUCAS"
+ },
+ {
+  "id": "belleville",
+  "kind": "piste",
+  "level": "r",
+  "site": "BELLEVILLE"
+ },
+ {
+  "id": "bouquetins",
+  "kind": "piste",
+  "level": "r",
+  "site": "BOUQUETINS"
+ },
+ {
+  "id": "marmottes",
+  "kind": "piste",
+  "level": "r",
+  "site": "LES MARMOTTES"
+ },
+ {
+  "id": "plans",
+  "kind": "piste",
+  "level": "r",
+  "site": "LES PLANS"
+ },
+ {
+  "id": "choton",
+  "kind": "piste",
+  "level": "r",
+  "site": "CHOTON"
+ },
+ {
+  "id": "pres",
+  "kind": "piste",
+  "level": "n",
+  "site": "LES PRES"
+ },
+ {
+  "id": "tk-loyers",
+  "kind": "lift",
+  "site": "TK DES LOYERS"
+ },
+ {
+  "id": "tk-telebaby",
+  "kind": "lift",
+  "site": "TELEBABY"
+ },
+ {
+  "id": "tc-lay",
+  "kind": "lift",
+  "site": "TC DE MONTJOIE LAY"
+ },
+ {
+  "id": "tc-gorge",
+  "kind": "lift",
+  "site": "TC DE LA GORGE"
+ },
+ {
+  "id": "tc-signal",
+  "kind": "lift",
+  "site": "TC DU SIGNAL"
+ },
+ {
+  "id": "tsd-montjoie",
+  "kind": "lift",
+  "site": "TSD DE MONTJOIE"
+ },
+ {
+  "id": "tk-foyeres",
+  "kind": "lift",
+  "site": "TK DES FOYERES"
+ },
+ {
+  "id": "tsd-olympique",
+  "kind": "lift",
+  "site": "TSD OLYMPIQUE"
+ },
+ {
+  "id": "tsd-buche",
+  "kind": "lift",
+  "site": "TSD BUCHE CROISEE"
+ },
+ {
+  "id": "tk-signal",
+  "kind": "lift",
+  "site": "TK DU SIGNAL"
+ },
+ {
+  "id": "tk-roselette",
+  "kind": "lift",
+  "site": "TK DE ROSELETTE"
+ },
+ {
+  "id": "tk-pierres",
+  "kind": "lift",
+  "site": "TK PIERRE BLANCHE"
+ },
+ {
+  "id": "tsd-tierces",
+  "kind": "lift",
+  "site": "TSD DES TIERCES"
+ },
+ {
+  "id": "tsd-nantrouge",
+  "kind": "lift",
+  "site": "TSD DE NANT ROUGE"
+ },
+ {
+  "id": "ts-jonction",
+  "kind": "lift",
+  "site": "TS DE JONCTION"
+ },
+ {
+  "id": "ts-aiguille",
+  "kind": "lift",
+  "site": "TS AIGUILLE CROCHE"
+ },
+ {
+  "id": "tk-monument",
+  "kind": "lift",
+  "site": "TK DU MONUMENT"
+ },
+ {
+  "id": "tk-grevettaz",
+  "kind": "lift",
+  "site": "TK DE LA GREVETTAZ"
+ },
+ {
+  "id": "tk-veleray",
+  "kind": "lift",
+  "site": "TK DU VELERAY"
+ },
+ {
+  "id": "tlc-feux",
+  "kind": "lift",
+  "site": "TLC DES FEUX"
+ },
+ {
+  "id": "tc-ruelle",
+  "kind": "lift",
+  "site": "TC DE LA RUELLE"
+ },
+ {
+  "id": "tsd-col",
+  "kind": "lift",
+  "site": "TSD DU COL"
+ },
+ {
+  "id": "tk-ruelle",
+  "kind": "lift",
+  "site": "TK DE LA RUELLE"
+ },
+ {
+  "id": "tk-choton",
+  "kind": "lift",
+  "site": "TK DU CHOTON"
+ },
+ {
+  "id": "tk-plan",
+  "kind": "lift",
+  "site": "TK DU PLAN"
+ }
+]

@@ -1,0 +1,28 @@
+{
+  "source": "Station des Contamines (prévisions Météoblue, Col du Joly)",
+  "updated": "2026-12-21T06:31:00+00:00",
+  "places": [
+    {
+      "id": "joly", "name": "Col du Joly", "alt": 2000,
+      "now": { "t": -4.5, "code": 71, "label": "Éclaircies, neige éparse", "wind": 8, "dir": 180 },
+      "days": [
+        { "date": "2026-12-21", "code": 71, "label": "Éclaircies, neige éparse", "tmin": -7.1, "tmax": -3.3 },
+        { "date": "2026-12-22", "code": 71, "label": "Éclaircies, neige éparse", "t": -4.8 },
+        { "date": "2026-12-23", "code": 71, "label": "Éclaircies, neige éparse", "t": -4.4 },
+        { "date": "2026-12-24", "code": 3, "t": -0.4 },
+        { "date": "2026-12-25", "code": 2, "t": 2.8 },
+        { "date": "2026-12-26", "code": 0, "t": 3.8 },
+        { "date": "2026-12-27", "code": 2, "t": -0.6 }
+      ]
+    }
+  ],
+  "snowUpdated": "2026-12-21T07:00:00+00:00",
+  "snowSource": "Bulletin de la station",
+  "snow": [
+    { "name": "Aiguille Croche", "alt": 2450, "cm": 115, "d24": 30 },
+    { "name": "Signal", "alt": 1880, "cm": 87, "d24": 23 },
+    { "name": "Ruelle", "alt": 1600, "cm": 84, "d24": 22 },
+    { "name": "Étape", "alt": 1450, "cm": 36, "d24": 11 },
+    { "name": "Village", "alt": 1160, "cm": 20, "d24": null }
+  ]
+}

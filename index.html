@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les Contamines-Montjoie — Pistes et météo</title>
+<meta name="claude:search" content="Carte interactive du domaine skiable des Contamines-Montjoie et d'Hauteluce, posée sur le plan des pistes. On voit si chaque piste et chaque remontée est ouverte, fermée ou prévue, on filtre par statut, niveau et secteur, on met des pistes en avant, et on consulte la météo à plusieurs altitudes. Ressemble à un plan des pistes en direct.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app" id="app" data-view="map">
+
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M2 26 12 9l5 8 3-4 10 13z" fill="#fff"/><path d="m12 9 3.2 5.4L12 16l-3-1.2z" fill="#9cc3f5"/><circle cx="25" cy="8" r="3" fill="#ffd166"/></svg>
+      <div><h1>Les Contamines</h1><p>Pistes &amp; météo</p></div>
+    </div>
+    <div class="fresh" id="fresh" role="status" aria-live="polite"><span class="led" id="led"></span><span id="freshTxt">Chargement…</span></div>
+    <button class="icon-btn" id="refresh" aria-label="Actualiser les données" title="Actualiser">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 4v7h-7"/></svg>
+    </button>
+  </header>
+
+  <div class="alert" id="alert" hidden></div>
+
+  <main class="main">
+    <section class="mapwrap" aria-label="Carte des pistes">
+      <div class="map" id="map"><svg id="svg" role="img" aria-label="Plan interactif des pistes"></svg></div>
+
+      <div class="overlay-top">
+        <div class="quick" id="quick" role="group" aria-label="Filtres rapides"></div>
+        <div class="pinbar" id="pinbar" hidden></div>
+      </div>
+
+      <button class="wchip" id="wchip" aria-label="Voir la météo" hidden></button>
+
+      <div class="mapctl">
+        <button id="zin" aria-label="Zoomer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button id="zout" aria-label="Dézoomer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+        <button id="zfit" aria-label="Voir tout le domaine"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+
+      <button class="legend-btn" id="legendBtn" aria-expanded="false" aria-controls="legend">Légende</button>
+      <div class="legend" id="legend" hidden>
+        <div class="lg-title">Niveaux</div>
+        <div class="lg-row"><i class="dot v">V</i>Verte <i class="dot b">B</i>Bleue <i class="dot r">R</i>Rouge <i class="dot n">N</i>Noire</div>
+        <div class="lg-title">Statuts</div>
+        <div class="lg-row"><svg width="46" height="10"><line x1="2" y1="5" x2="44" y2="5" stroke="#d8323a" stroke-width="4" stroke-linecap="round"/></svg>Ouverte</div>
+        <div class="lg-row"><svg width="46" height="10"><line x1="2" y1="5" x2="44" y2="5" stroke="#d8323a" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 7"/></svg>Ouverture prévue</div>
+        <div class="lg-row"><svg width="46" height="10"><line x1="2" y1="5" x2="44" y2="5" stroke="#7b8796" stroke-width="3" stroke-dasharray="7 6"/></svg>Fermée</div>
+        <div class="lg-title">Remontées</div>
+        <div class="lg-row"><svg width="20" height="20" viewBox="-10 -10 20 20"><circle r="8" fill="#14783a"/><path d="M-4 0l2.5 3L4-3.5" stroke="#fff" stroke-width="2" fill="none"/></svg>Ouverte
+          <svg width="20" height="20" viewBox="-10 -10 20 20"><circle r="8" fill="#c27a00"/><circle r="4.6" stroke="#fff" stroke-width="1.5" fill="none"/><path d="M0-2.6V0l2 1.3" stroke="#fff" stroke-width="1.5" fill="none"/></svg>Prévue
+          <svg width="20" height="20" viewBox="-10 -10 20 20"><circle r="8" fill="#6b7685"/><path d="M-3.4-3.4l6.8 6.8M3.4-3.4l-6.8 6.8" stroke="#fff" stroke-width="2"/></svg>Fermée</div>
+      </div>
+
+      <div class="tip" id="tip" hidden></div>
+      <aside class="card" id="card" hidden aria-live="polite"></aside>
+    </section>
+
+    <aside class="side">
+      <div class="sidetabs" role="tablist">
+        <button role="tab" data-tab="list" aria-selected="true">Pistes</button>
+        <button role="tab" data-tab="weather" aria-selected="false">Météo</button>
+      </div>
+
+      <section class="pane pane-list" aria-label="Liste des pistes et remontées">
+        <div class="tiles" id="tiles"></div>
+        <p class="src" id="tilesNote"></p>
+        <div class="search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input id="q" type="search" placeholder="Rechercher une piste ou une remontée" autocomplete="off" aria-label="Rechercher">
+        </div>
+        <div class="filters">
+          <div class="f-label">Niveau</div>
+          <div class="chips" id="levels"></div>
+          <div class="f-row">
+            <label class="f-select"><span>Secteur</span><select id="sector"></select></label>
+            <div class="chips" id="kinds"></div>
+          </div>
+          <label class="switch"><input type="checkbox" id="dim" checked><span></span>Estomper le reste quand une piste est mise en avant</label>
+        </div>
+        <div class="count" id="count"></div>
+        <div class="list" id="list"></div>
+      </section>
+
+      <section class="pane pane-weather" id="weather" aria-label="Météo"></section>
+    </aside>
+  </main>
+
+  <nav class="bottom" aria-label="Navigation">
+    <button data-view="map" aria-current="page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Carte</button>
+    <button data-view="list"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>Pistes</button>
+    <button data-view="weather"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5 4.3 4.3 0 0 1 17 18z"/></svg>Météo</button>
+  </nav>
+</div>
+
+<script src="js/geo.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
