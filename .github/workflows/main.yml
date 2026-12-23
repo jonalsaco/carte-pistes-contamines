@@ -38,7 +38,7 @@ jobs:
         if: ${{ steps.scrape.outcome == 'success' || github.event_name != 'schedule' }}
         run: |
           mkdir site
-          cp -r index.html plan.jpg css js data site/
+          cp -r index.html sw.js manifest.webmanifest plan.jpg css js data site/
 
       - uses: actions/configure-pages@v5
         if: ${{ steps.scrape.outcome == 'success' || github.event_name != 'schedule' }}
