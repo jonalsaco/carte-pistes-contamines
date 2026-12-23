@@ -72,6 +72,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .quick::-webkit-scrollbar{display:none}
 .quick .chip{box-shadow:var(--shadow);border-color:transparent}
 .quick .chip[aria-pressed=true]{border-color:transparent}
+.quick[id=qlevels] .chip{min-height:34px;padding:4px 11px 4px 7px;font-size:13px}
 .quick .sep{width:1px;background:var(--line);margin:6px 2px;flex:none}
 .pinbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;pointer-events:auto;background:var(--panel);border-radius:14px;padding:6px 8px;box-shadow:var(--shadow);align-self:flex-start;max-width:100%;font-size:13px}
 .pinbar .lbl{font-weight:800;color:var(--sel);padding:0 4px}
@@ -200,8 +201,15 @@ table.snow td b{font-size:16px}
 .it.focus .halo{opacity:.5}
 .it.focus .ln{stroke-width:5.6}.it.piste.closed.focus .ln{stroke-width:4.6}
 .it.sel .halo{opacity:.85}
-#ov text{font:700 12px var(--font);fill:#10202f;stroke:#fff;stroke-width:4px;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
-#ov text.big{font-size:14px;fill:#a3004a}
+.lb{cursor:pointer}
+.lb rect{fill:#fff;stroke:#13263d;stroke-width:1.2}
+.lb text{font:700 12px var(--font);fill:#10202f;pointer-events:none}
+.lb.v rect{fill:#14803a;stroke:#fff}.lb.b rect{fill:#1466ba;stroke:#fff}.lb.r rect{fill:#c42830;stroke:#fff}.lb.n rect{fill:#1b1f26;stroke:#fff}
+.lb.v text,.lb.b text,.lb.r text,.lb.n text{fill:#fff}
+.lb.sel rect{stroke:var(--sel);stroke-width:3}
+.far .it.lift:not(.focus){opacity:.5}
+.far .it.lift:not(.focus) .cs{stroke-width:4}.far .it.lift:not(.focus) .ln{stroke-width:1.8}
+.far.f-strong .it.lift:not(.focus){opacity:.1}
 .mk{pointer-events:none}.mk.off{display:none}
 .mk.d1{opacity:.18}.mk.d2{opacity:.5}
 
@@ -226,5 +234,5 @@ table.snow td b{font-size:16px}
   .mapctl{right:10px}
   .tip{display:none}
 }
-@media (max-width:420px){.fresh #freshTxt{max-width:150px;overflow:hidden;text-overflow:ellipsis}}
+@media (max-width:420px){.quick[id=qlevels]{gap:5px}.quick[id=qlevels] .chip{gap:5px;padding:3px 9px 3px 5px}.fresh #freshTxt{max-width:150px;overflow:hidden;text-overflow:ellipsis}}
 @media (min-width:960px){.sidetabs{display:flex}.pane-weather .w-places{grid-template-columns:1fr}}

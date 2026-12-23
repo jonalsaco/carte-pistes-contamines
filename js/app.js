@@ -86,6 +86,7 @@
   const els = {};
   const scale = () => V.z * s0;
   const lerp = (a, b, t) => a + (b - a) * t;
+  const zMax = () => Math.max(7, 2.6 / s0);
 
   function applyView() {
     if (!world) return;
@@ -94,7 +95,7 @@
     positionOverlay();
   }
   function clampView() {
-    V.z = Math.min(Math.max(V.z, 0.85), 7);
+    V.z = Math.min(Math.max(V.z, 0.85), zMax());
     V.cx = Math.min(Math.max(V.cx, 0), GEO.w); V.cy = Math.min(Math.max(V.cy, 0), GEO.h);
   }
   function zoomAt(px, py, factor) {
@@ -105,7 +106,7 @@
   function animateTo(cx, cy, z, ms) {
     const a = { cx: V.cx, cy: V.cy, z: V.z }, t0 = performance.now(), dur = ms || 380;
     const id = anim = {};
-    z = Math.min(Math.max(z, 0.85), 7);
+    z = Math.min(Math.max(z, 0.85), zMax());
     (function step(now) {
       if (anim !== id) return;
       let t = Math.min(1, (now - t0) / dur); t = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -127,7 +128,11 @@
     const r = mapEl.getBoundingClientRect();
     if (r.width < 10 || r.height < 10) return;
     W = r.width; H = r.height; s0 = Math.min(W / FIT.w, H / FIT.h);
-    if (!ready) { ready = true; if (W / H < 0.9) { V.z = Math.max(1, (W / 1300) / s0); V.cx = 980; V.cy = 470; } }
+    if (!ready) {
+      ready = true;
+      // écran vertical : on cadre le cœur du domaine au lieu de tout faire tenir en largeur
+      if (W / H < 0.9) { V.z = Math.max(1, Math.min(W / 700, H / 800) / s0); V.cx = 800; V.cy = 450; }
+    }
     applyView();
   }
 
@@ -215,8 +220,57 @@
     ITEMS.forEach(i => {
       const g = svg.querySelector('[data-g="' + i.id + '"]'), hit = svg.querySelector('.hit[data-id="' + i.id + '"]');
       const e = els[i.id] = { g: g, hit: hit, st: null };
-      const lb = document.createElementNS(NS, 'text'); lb.setAttribute('text-anchor', 'middle'); lb.setAttribute('display', 'none'); lb.textContent = i.name; ov.appendChild(lb); e.lb = lb;
       const mk = document.createElementNS(NS, 'g'); mk.setAttribute('class', 'mk'); mk.setAttribute('display', 'none'); ov.appendChild(mk); e.mk = mk;
+    });
+    // les étiquettes sont ajoutées après les icônes, pour rester au-dessus
+    ITEMS.forEach(i => {
+      const e = els[i.id];
+      const lb = document.createElementNS(NS, 'g'); lb.setAttribute('data-id', i.id); lb.setAttribute('display', 'none');
+      lb.innerHTML = '<rect height="20" rx="10"/><text y="14" text-anchor="middle">' + esc(i.name) + '</text>';
+      ov.appendChild(lb); e.lb = lb; e.w = 0;
+      e.spots = spots(i);
+    });
+  }
+
+  /* points du tracé où l'étiquette peut se poser, du milieu vers les extrémités */
+  function spots(it) {
+    const seg = it.segs.slice().sort((a, b) => len(b) - len(a))[0], total = len(seg);
+    return [.5, .35, .65, .22, .78, .1, .9].map(f => {
+      let d = f * total;
+      for (let k = 1; k < seg.length; k++) {
+        const a = seg[k - 1], b = seg[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (d <= l && l) return [lerp(a[0], b[0], d / l), lerp(a[1], b[1], d / l)];
+        d -= l;
+      }
+      return seg[seg.length - 1];
+    });
+  }
+  function len(seg) { let t = 0; for (let k = 1; k < seg.length; k++) t += Math.hypot(seg[k][0] - seg[k - 1][0], seg[k][1] - seg[k - 1][1]); return t; }
+
+  function placeLabels(s, tx, ty) {
+    const taken = [];
+    const rank = i => S.sel === i.id ? 0 : hover === i.id ? 1 : foc.has(i.id) ? 2 : i.kind === 'piste' ? 3 : 4;
+    ITEMS.slice().sort((a, b) => rank(a) - rank(b) || len(b.segs[0]) - len(a.segs[0])).forEach(i => {
+      const e = els[i.id], r = rank(i);
+      const wanted = vis[i.id] && (r < 3 || (s >= (r === 3 ? 0.65 : 1.1) && !(S.dim && foc.size && strong)));
+      let box = null, px = 0, py = 0;
+      if (wanted) {
+        if (!e.w) { const t = e.lb.lastChild; e.lb.removeAttribute('display'); e.w = t.getComputedTextLength() + 16; }
+        for (const p of e.spots) {
+          const x = p[0] * s + tx, y = p[1] * s + ty;
+          if (x < 0 || x > W || y < 0 || y > H) continue;
+          const b = [x - e.w / 2 - 2, y - 12, x + e.w / 2 + 2, y + 12];
+          if (r > 0 && taken.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) continue;
+          box = b; px = x; py = y; break;
+        }
+      }
+      if (!box) { e.lb.setAttribute('display', 'none'); return; }
+      taken.push(box);
+      e.lb.firstChild.setAttribute('x', -e.w / 2); e.lb.firstChild.setAttribute('width', e.w);
+      e.lb.setAttribute('transform', 'translate(' + px + ' ' + (py - 10) + ')');
+      e.lb.setAttribute('class', 'lb ' + (i.level || 'lift') + (S.sel === i.id ? ' sel' : ''));
+      e.lb.setAttribute('opacity', r > 2 && S.dim && foc.size ? .6 : 1);
+      e.lb.removeAttribute('display');
     });
   }
 
@@ -231,7 +285,7 @@
     foc = focusSet();
     const pinnedVisible = [...S.pinned].some(id => vis[id]);
     strong = S.dim && pinnedVisible;
-    world.setAttribute('class', S.dim && foc.size ? (pinnedVisible ? 'f-strong' : 'f-soft') : '');
+    world.dataset.focus = S.dim && foc.size ? (pinnedVisible ? 'f-strong' : 'f-soft') : '';
     ITEMS.forEach(i => {
       const e = els[i.id], st = statusOf(i);
       e.g.setAttribute('class', 'it ' + i.kind + ' ' + (i.level || '') + ' ' + st + (vis[i.id] ? '' : ' off') + (foc.has(i.id) ? ' focus' : '') + (S.sel === i.id ? ' sel' : ''));
@@ -243,23 +297,19 @@
   function positionOverlay() {
     if (!world) return;
     const s = scale(), tx = W / 2 - V.cx * s, ty = H / 2 - V.cy * s, z = V.z;
+    const far = s < 0.65 && S.kinds.has('piste');
+    world.setAttribute('class', (world.dataset.focus || '') + (far ? ' far' : ''));
     const dimCls = S.dim && foc.size ? (strong ? 'mk d1' : 'mk d2') : 'mk', k = Math.max(0.55, Math.min(1, s / 0.5));
     ITEMS.forEach(i => {
       const e = els[i.id], on = vis[i.id];
       const x = i.anchor[0] * s + tx, y = i.anchor[1] * s + ty;
       const inView = x > -60 && x < W + 60 && y > -40 && y < H + 40;
       const f = foc.has(i.id);
-      const showMk = on && inView && (i.kind === 'lift' || z >= 2.3 || f);
-      if (showMk) { e.mk.setAttribute('transform', 'translate(' + x + ' ' + y + ') scale(' + k + ')'); e.mk.setAttribute('class', f ? 'mk' : dimCls); e.mk.removeAttribute('display'); }
+      const showMk = on && inView && (i.kind === 'lift' || s >= 1.1 || f);
+      if (showMk) { e.mk.setAttribute('transform', 'translate(' + x + ' ' + y + ') scale(' + (far && !f ? k * 0.7 : k) + ')'); e.mk.setAttribute('class', f ? 'mk' : dimCls); e.mk.removeAttribute('display'); }
       else e.mk.setAttribute('display', 'none');
-      const showLb = on && inView && (f || hover === i.id || z >= (i.kind === 'lift' ? 2.7 : 2.4));
-      if (showLb) {
-        e.lb.setAttribute('x', x); e.lb.setAttribute('y', y - (showMk ? 9 * k + 6 : 6));
-        e.lb.setAttribute('class', f && S.sel === i.id ? 'big' : '');
-        e.lb.setAttribute('opacity', !f && S.dim && foc.size ? (strong ? .25 : .6) : 1);
-        e.lb.removeAttribute('display');
-      } else e.lb.setAttribute('display', 'none');
     });
+    placeLabels(s, tx, ty);
   }
 
   /* ---------- sélection, mise en avant ---------- */
@@ -267,12 +317,24 @@
   function select(id, o) {
     o = o || {};
     S.sel = id && BY[id] ? id : null;
-    renderCard(); update();
+    renderCard(); update(); syncURL();
     if (S.sel && o.fly !== false) { if (o.fromList && isNarrow()) setView('map'); requestAnimationFrame(() => flyTo(BY[S.sel].bbox)); }
   }
   function togglePin(id) { S.pinned.has(id) ? S.pinned.delete(id) : S.pinned.add(id); save(); renderCard(); update(); }
 
   const card = $('#card');
+  function syncURL() {
+    const u = new URL(location.href);
+    if (S.sel) u.searchParams.set('p', S.sel); else u.searchParams.delete('p');
+    try { history.replaceState(null, '', u); } catch (e) { /* ignore */ }
+  }
+  async function share(btn) {
+    const it = BY[S.sel], url = location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: it.name + ' · Les Contamines', url: url });
+      else { await navigator.clipboard.writeText(url); btn.textContent = 'Lien copié'; }
+    } catch (e) { if (e.name !== 'AbortError') window.prompt('Copie ce lien :', url); }
+  }
   function renderCard() {
     const it = S.sel && BY[S.sel];
     if (!it) { card.hidden = true; mapwrap.classList.remove('has-card'); mapwrap.style.setProperty('--cardh', '0px'); return; }
@@ -285,14 +347,14 @@
       '<div><h3>' + esc(it.name) + '</h3><p>' + subtitle(it) + '</p></div></div>' +
       '<div class="c-info"><span class="pill ' + st + '">' + ICON[st] + STL[st] + '</span>' + info + '</div>' +
       '<div class="c-act"><button class="btn' + (pinned ? '' : ' primary') + '" data-act="pin" aria-pressed="' + pinned + '">' + PIN_IC + (pinned ? 'Retirer de la mise en avant' : 'Mettre en avant') + '</button>' +
-      '<button class="btn" data-act="center" style="flex:0 0 auto">Centrer</button></div>';
+      '<button class="btn" data-act="center" style="flex:0 0 auto">Centrer</button><button class="btn" data-act="share" style="flex:0 0 auto">Partager</button></div>';
     card.hidden = false; mapwrap.classList.add('has-card');
     requestAnimationFrame(() => mapwrap.style.setProperty('--cardh', (card.offsetHeight + 10) + 'px'));
   }
   card.addEventListener('click', e => {
     if (e.target.closest('.x')) return select(null);
     const a = e.target.closest('[data-act]'); if (!a || !S.sel) return;
-    if (a.dataset.act === 'pin') togglePin(S.sel); else flyTo(BY[S.sel].bbox);
+    if (a.dataset.act === 'pin') togglePin(S.sel); else if (a.dataset.act === 'share') share(a); else flyTo(BY[S.sel].bbox);
   });
 
   /* ---------- filtres et liste ---------- */
@@ -319,6 +381,7 @@
     $('#tiles').innerHTML = STS.map(s => '<button class="tile ' + s + '" data-st="' + s + '" aria-pressed="' + (eng && S.status.has(s)) + '"><span class="n">' + c.piste[s] + '</span><span class="l">Pistes ' + ST_PLURAL[s].toLowerCase() + '</span><span class="s">' + c.lift[s] + ' remontée' + (c.lift[s] > 1 ? 's' : '') + '</span></button>').join('');
     $('#tilesNote').textContent = (c.piste.forecast || c.lift.forecast) && S.data.updated ? 'Ouverture prévue pour le ' + forecastDay(S.data.updated) + '.' : '';
     const engL = S.levels.size < 4;
+    $('#qlevels').innerHTML = ALL_LV.map(k => '<button class="chip" data-lv="' + k + '" aria-pressed="' + (engL && S.levels.has(k)) + '"><i class="dot ' + k + '">' + k.toUpperCase() + '</i>' + LVS[k].slice(0, -1) + '</button>').join('');
     $('#levels').innerHTML = ALL_LV.map(k => '<button class="chip" data-lv="' + k + '" aria-pressed="' + (engL && S.levels.has(k)) + '" title="pistes ouvertes / total"><i class="dot ' + k + '">' + k.toUpperCase() + '</i>' + LVS[k] + ' <b>' + lv[k].open + '/' + lv[k].total + '</b></button>').join('');
     $('#kinds').innerHTML = '<button class="chip" data-kind="piste" aria-pressed="' + (S.kinds.size < 2 && S.kinds.has('piste')) + '">Pistes</button><button class="chip" data-kind="lift" aria-pressed="' + (S.kinds.size < 2 && S.kinds.has('lift')) + '">Remontées</button>';
     $('#sector').value = S.sector; $('#dim').checked = S.dim;
@@ -331,7 +394,7 @@
     else if (b.dataset.kind) toggleSet(S.kinds, b.dataset.kind, ALL_KD);
     save(); update();
   }
-  ['#quick', '#tiles', '#levels', '#kinds'].forEach(s => $(s).addEventListener('click', onFilterClick));
+  ['#quick', '#qlevels', '#tiles', '#levels', '#kinds'].forEach(s => $(s).addEventListener('click', onFilterClick));
   $('#sector').innerHTML = '<option value="all">Tous les secteurs</option>' + GEO.sectors.map(s => '<option>' + s + '</option>').join('');
   $('#sector').onchange = e => { S.sector = e.target.value; save(); update(); };
   $('#dim').onchange = e => { S.dim = e.target.checked; save(); update(); };
@@ -381,7 +444,7 @@
   });
 
   function update() {
-    if (S.sel && !visible(BY[S.sel])) { S.sel = null; renderCard(); }
+    if (S.sel && !visible(BY[S.sel])) { S.sel = null; renderCard(); syncURL(); }
     paint(); renderFilters(); renderList(); renderPinbar(); renderFresh();
   }
 
@@ -506,6 +569,13 @@
   onResize();
   update();
   setView('map');
-  refreshAll(false).then(() => { const q = new URLSearchParams(location.search); if (q.get('p') && BY[q.get('p')]) select(q.get('p')); });
+  const wanted = new URLSearchParams(location.search).get('p');
+  refreshAll(false).then(() => {
+    if (!wanted || !BY[wanted]) return;
+    // un lien partagé doit s'ouvrir même si des filtres enregistrés masquent la piste
+    if (!visible(BY[wanted])) { S.status = new Set(STS); S.levels = new Set(ALL_LV); S.kinds = new Set(ALL_KD); S.sector = 'all'; update(); }
+    select(wanted);
+  });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* hors connexion indisponible */ });
   window.__app = { S, V, select, togglePin };
 })();
